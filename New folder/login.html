@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nobrainpany | ลงชื่อเข้าใช้ (Login)</title>
+    <!-- Modern web fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .login-wrapper {
+            display: flex; align-items: center; justify-content: center; height: 100vh;
+            background: var(--bg-main); position: relative;
+        }
+        .lang-floater {
+            position: absolute; top: 2rem; right: 2rem;
+        }
+        .login-card {
+            background: var(--bg-card); padding: 3.5rem 3rem; border-radius: var(--radius-lg); width: 100%; max-width: 480px;
+            box-shadow: var(--shadow-md); border: 1px solid var(--border-color);
+        }
+        .login-logo { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-bottom: 2rem; }
+        .login-logo .logo-icon {
+            width: 48px; height: 48px; background: var(--brand-gradient); color: white;
+            font-size: 1.8rem; border-radius: 14px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-brand);
+        }
+        .login-logo span { font-size: 1.6rem; font-weight: 800; color: var(--text-primary); letter-spacing: -0.5px; }
+        .login-card h2 { text-align: center; margin-bottom: 0.5rem; }
+        .login-card p { text-align: center; margin-bottom: 2.5rem; color: var(--text-secondary); font-weight: 500;}
+        
+        .login-form .form-group { margin-bottom: 1.5rem; }
+        .login-form label { display: block; font-size: 0.9rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--text-primary); }
+        .login-form input {
+            width: 100%; padding: 1rem 1.25rem; font-size: 1rem; font-weight: 600;
+            border: 2px solid transparent; border-radius: var(--radius-sm); outline: none; transition: var(--transition-fast);
+            background: var(--bg-main); color: var(--text-primary);
+        }
+        .login-form input:focus { border-color: var(--brand-primary); background: #FFF; box-shadow: 0 0 0 4px var(--brand-light); }
+        .login-btn {
+            width: 100%; justify-content: center; padding: 1.1rem; font-size: 1.05rem; margin-top: 1.5rem;
+        }
+        .forgot-link { display: block; text-align: center; margin-top: 1.5rem; color: var(--text-muted); text-decoration: none; font-size: 0.85rem; font-weight: 700; transition: var(--transition-fast); }
+        .forgot-link:hover { color: var(--brand-primary); }
+    </style>
+</head>
+<body>
+
+    <div class="login-wrapper">
+        <div class="lang-floater" style="display: flex; gap: 1rem; align-items: center;">
+            <div class="theme-toggle" id="theme-toggle" title="สลับโหมดกลางวัน/กลางคืน" style="width: 44px; height: 44px; background: var(--bg-card); display: flex; align-items: center; justify-content: center; border-radius: 50%; box-shadow: var(--shadow-sm); cursor: pointer; border: 1px solid var(--border-color); font-size: 1.4rem; color: var(--text-primary); transition: 0.3s;">
+                <i class='bx bx-moon'></i>
+            </div>
+            <select id="login-lang" class="custom-select" style="padding: 0.6rem 1.25rem; min-width: 140px; box-shadow: var(--shadow-sm);">
+                <option value="th" selected>🇹🇭 ภาษาไทย</option>
+                <option value="en">🇬🇧 English</option>
+                <option value="zh">🇨🇳 中文</option>
+            </select>
+        </div>
+
+        <div class="login-card">
+            <div class="login-logo">
+                <div class="logo-icon"><i class='bx bx-brain'></i></div>
+                <span>nobrainpany.</span>
+            </div>
+            
+            <h2 data-i18n="login.title">ยินดีต้อนรับกลับมา</h2>
+            <p data-i18n="login.desc">ลงชื่อเข้าใช้ระบบเพื่อจัดการความสัมพันธ์ลูกค้า (CRM) และไปป์ไลน์</p>
+
+            <form class="login-form" onsubmit="event.preventDefault(); window.location.href='index.html';">
+                <div class="form-group">
+                    <label data-i18n="login.user">ชื่อผู้ใช้งาน หรือ อีเมล</label>
+                    <input type="text" data-i18n-ph="login.user_ph" placeholder="กรอกรหัสพนักงาน หรืออีเมล" required>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="login.pass">รหัสผ่าน</label>
+                    <input type="password" data-i18n-ph="login.pass_ph" placeholder="กรอกรหัสผ่านของคุณ" required>
+                </div>
+                <button type="submit" class="btn-primary login-btn"><i class='bx bx-log-in-circle'></i> <span data-i18n="login.btn">เข้าสู่ระบบการทำงาน</span></button>
+                <a href="#" class="forgot-link" data-i18n="login.forgot">ลืมรหัสผ่าน? ติดต่อผู้ดูแลระบบ</a>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Theme Toggle Logic
+        const savedTheme = localStorage.getItem('theme');
+        const themeToggle = document.getElementById('theme-toggle');
+        const toggleIcon = themeToggle.querySelector('i');
+        
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark-mode');
+            toggleIcon.classList.replace('bx-moon', 'bx-sun');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            
+            if (isDark) {
+                toggleIcon.classList.replace('bx-moon', 'bx-sun');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                toggleIcon.classList.replace('bx-sun', 'bx-moon');
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        const dict = {
+            th: {
+                "login.title": "ยินดีต้อนรับกลับมา", "login.desc": "ลงชื่อเข้าใช้ระบบเพื่อจัดการความสัมพันธ์ลูกค้า (CRM) และไปป์ไลน์",
+                "login.user": "ชื่อผู้ใช้งาน หรือ อีเมล", "login.pass": "รหัสผ่าน",
+                "login.user_ph": "กรอกรหัสพนักงาน หรืออีเมล", "login.pass_ph": "กรอกรหัสผ่านของคุณ",
+                "login.btn": "เข้าสู่ระบบการทำงาน", "login.forgot": "ลืมรหัสผ่าน? ติดต่อผู้ดูแลระบบ"
+            },
+            en: {
+                "login.title": "Welcome Back", "login.desc": "Sign in to manage your CRM pipeline and client database.",
+                "login.user": "Username or Email", "login.pass": "Password",
+                "login.user_ph": "Enter employee ID or email", "login.pass_ph": "Enter your password",
+                "login.btn": "Sign In to Workspace", "login.forgot": "Forgot Password? Contact Admin"
+            },
+            zh: {
+                "login.title": "欢迎回来", "login.desc": "登录以管理您的CRM渠道和客户数据库。",
+                "login.user": "用户名或电子邮箱", "login.pass": "密码",
+                "login.user_ph": "输入员工ID或电子邮箱", "login.pass_ph": "输入你的密码",
+                "login.btn": "登录工作区", "login.forgot": "忘记密码？ 联系管理员"
+            }
+        };
+
+        const sel = document.getElementById('login-lang');
+        sel.addEventListener('change', (e) => {
+            const lang = e.target.value;
+            if(!dict[lang]) return;
+            
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if(dict[lang][key]) {
+                    // check if element contains an icon or just text
+                    if(el.children.length === 0) el.textContent = dict[lang][key];
+                    else el.innerHTML = dict[lang][key]; 
+                }
+            });
+            document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+                const key = el.getAttribute('data-i18n-ph');
+                if(dict[lang][key]) el.setAttribute('placeholder', dict[lang][key]);
+            });
+            
+            // Re-inject the button text correctly keeping the icon
+            document.querySelector('.login-btn span').textContent = dict[lang]['login.btn'];
+        });
+    </script>
+</body>
+</html>

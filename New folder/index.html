@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nobrainpany | CRM & Pipeline</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon"><i class='bx bx-brain'></i></div>
+                    <span>nobrainpany.</span>
+                </div>
+            </div>
+
+            <ul class="nav-links">
+                <li><a href="#" class="active" data-view="dashboard-view"><i class='bx bx-grid-alt'></i><span class="link-name" data-i18n="nav.dash">ภาพรวมแดชบอร์ด</span></a></li>
+                <li><a href="#" data-view="chatbot-view"><i class='bx bx-bot'></i><span class="link-name" data-i18n="nav.chat">แชทบอทผู้ช่วย</span></a></li>
+                <li><a href="#" data-view="pipeline-view"><i class='bx bx-bar-chart-alt-2'></i><span class="link-name" data-i18n="nav.pipe">ไปป์ไลน์การขาย</span></a></li>
+                <li><a href="#" data-view="crm-view"><i class='bx bx-user-pin'></i><span class="link-name" data-i18n="nav.crm">ฐานข้อมูลลูกค้า</span></a></li>
+                <li class="has-submenu">
+                    <a href="#" class="submenu-toggle">
+                        <i class='bx bx-id-card'></i>
+                        <span class="link-name" data-i18n="nav.member_main" style="font-size: 0.85rem; white-space: normal; line-height: 1.3; padding-right: 20px;">ข้อมูลรายละเอียดต่างๆของสมาชิก</span>
+                        <i class='bx bx-chevron-down arrow' style="position: absolute; right: 15px; transition: transform 0.3s;"></i>
+                    </a>
+                    <ul class="sub-menu" id="member-submenu" style="display: none;">
+                        <li><a href="#" data-view="member-profile-view" data-i18n="nav.member_profile">ข้อมูลบริษัทและผู้ติดต่อ</a></li>
+                        <li><a href="#" data-view="member-history-view" data-i18n="nav.member_hist">ประวัติการซื้อขาย (History)</a></li>
+                        <li><a href="#" data-view="member-stats-view" data-i18n="nav.member_stats">สถิติการใช้งานและบริการ</a></li>
+                    </ul>
+                </li>
+                <li><a href="#" data-view="services-view"><i class='bx bx-briefcase-alt-2'></i><span class="link-name" data-i18n="nav.serv">บริการของเรา</span></a></li>
+                <li class="nav-spacing"></li>
+                <li><a href="#" data-view="settings-view"><i class='bx bx-cog'></i><span class="link-name" data-i18n="nav.set">ตั้งค่าระบบ</span></a></li>
+            </ul>
+            
+            <div class="user-profile">
+                <img src="https://ui-avatars.com/api/?name=Somchai&background=FF6B00&color=fff" alt="User">
+                <div class="user-info">
+                    <h4 data-i18n="role.admin">ผู้ดูแลระบบ</h4>
+                    <p data-i18n="role.desc">หัวหน้าทีมที่ปรึกษา</p>
+                </div>
+            </div>
+        </nav>
+
+        <div class="main-wrapper">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="search-box">
+                    <i class='bx bx-search'></i>
+                    <input type="text" data-i18n-ph="header.search" placeholder="ค้นหาลูกค้า, โครงการ, ไปป์ไลน์การขาย...">
+                </div>
+                <div class="header-actions">
+                    <select id="lang-selector" class="custom-select" style="padding: 0.5rem 1.2rem; min-width: 130px;" aria-label="Language Setting">
+                        <option value="th" selected>🇹🇭 ภาษาไทย</option>
+                        <option value="en">🇬🇧 English</option>
+                        <option value="zh">🇨🇳 中文</option>
+                    </select>
+                    
+                    <div class="theme-toggle notification" id="theme-toggle" title="สลับโหมดกลางวัน/กลางคืน">
+                        <i class='bx bx-moon'></i>
+                    </div>
+                    
+                    <div class="notification">
+                        <i class='bx bx-bell'></i><span class="badge">3</span>
+                    </div>
+                    <button class="btn-primary" id="btn-add-new" onclick="document.getElementById('add-modal').classList.add('show')">
+                        <i class='bx bx-plus'></i> <span data-i18n="header.add">เพิ่มข้อมูลใหม่</span>
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <div class="views-container">
+                    <!-- Dashboard -->
+                    <div id="dashboard-view" class="view-section active">
+                        <div class="page-header">
+                            <div>
+                                <h1 data-i18n="dash.title">ภาพรวมสรุป</h1>
+                                <p data-i18n="dash.desc">สรุปผลงานรายเดือนและจำนวนลูกค้าใช้บริการที่ปรึกษาปัจจุบันของแบรนด์เรา</p>
+                            </div>
+                        </div>
+
+                        <div class="stats-grid">
+                            <div class="stat-card clickable" onclick="openGraphModal('pipeline')">
+                                <div class="stat-icon pipeline-icon"><i class='bx bx-line-chart'></i></div>
+                                <div class="stat-details">
+                                    <h3 data-i18n="dash.pipe">มูลค่าไปป์ไลน์รวม</h3>
+                                    <h2>฿1,250K</h2>
+                                    <p class="positive"><i class='bx bx-up-arrow-alt'></i> <span data-i18n="dash.pipe_sub">เพิ่มขึ้น 15% จากเดือนก่อน</span></p>
+                                </div>
+                            </div>
+                            <div class="stat-card clickable" onclick="openGraphModal('clients')">
+                                <div class="stat-icon clients-icon"><i class='bx bx-buildings'></i></div>
+                                <div class="stat-details">
+                                    <h3 data-i18n="dash.cli">ลูกค้าปัจจุบัน</h3>
+                                    <h2 data-i18n="dash.cli_val">24 บริษัท</h2>
+                                    <p class="neutral"><i class='bx bx-minus'></i> <span data-i18n="dash.cli_sub">ไม่มีการเปลี่ยนแปลง</span></p>
+                                </div>
+                            </div>
+                            <div class="stat-card clickable" onclick="openGraphModal('projects')">
+                                <div class="stat-icon training-icon"><i class='bx bx-chalkboard'></i></div>
+                                <div class="stat-details">
+                                    <h3 data-i18n="dash.proj">โครงการที่กำลังทำ</h3>
+                                    <h2 data-i18n="dash.proj_val">8 โครงการ</h2>
+                                    <p class="positive"><i class='bx bx-up-arrow-alt'></i> <span data-i18n="dash.proj_sub">เริ่มงานใหม่ +2 โครงการ</span></p>
+                                </div>
+                            </div>
+                            <div class="stat-card clickable" onclick="openGraphModal('winrate')">
+                                <div class="stat-icon win-icon"><i class='bx bx-trophy'></i></div>
+                                <div class="stat-details">
+                                    <h3 data-i18n="dash.win">เปอร์เซ็นต์ปิดการขาย</h3>
+                                    <h2>68%</h2>
+                                    <p class="positive"><i class='bx bx-up-arrow-alt'></i> <span data-i18n="dash.win_sub">เพิ่มขึ้น +5% ในไตรมาสนี้</span></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-split">
+                            <div class="dash-card">
+                                <div class="card-header">
+                                    <h3 data-i18n="dash.act">ความเคลื่อนไหวล่าสุด</h3>
+                                    <a href="#" class="view-all" data-i18n="dash.all">ดูทั้งหมด</a>
+                                </div>
+                                <ul class="activity-list">
+                                    <li>
+                                        <div class="activity-icon consult"><i class='bx bx-conversation'></i></div>
+                                        <div class="activity-info">
+                                            <h4>ที่ปรึกษากลยุทธ์ธุรกิจปี 2024</h4>
+                                            <p>บจก. เทคโฟลว คอร์ปอเรชั่น - การประชุมรับฟังปัญหาเบื้องต้นเสร็จสมบูรณ์</p>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <div class="activity-icon training"><i class='bx bx-group'></i></div>
+                                        <div class="activity-info">
+                                            <h4>คอร์สอบรมความเป็นผู้นำองค์กร</h4>
+                                            <p>บจก. สยาม อินโนเวท - จัดสัมมนาสำเร็จ ผู้เข้าร่วม 50 คน</p>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chatbot View -->
+                    <div id="chatbot-view" class="view-section">
+                        <div class="page-header">
+                            <div>
+                                <h1 data-i18n="chat.title">แชทบอทผู้ช่วย (AI Assistant)</h1>
+                                <p data-i18n="chat.desc">ผู้ช่วยอัจฉริยะสำหรับตอบคำถาม วิเคราะห์ข้อมูลลูกค้า และช่วยร่างแผนงาน</p>
+                            </div>
+                        </div>
+
+                        <div class="chatbot-container dash-card" style="display: flex; flex-direction: column; height: 65vh; padding: 0; overflow: hidden;">
+                            <div id="chat-history" class="chat-messages" style="flex: 1; padding: 2rem; overflow-y: auto; background: #FAFAFA; display: flex; flex-direction: column; gap: 1.5rem;">
+                                <!-- Bot Message -->
+                                <div class="chat-msg bot" style="display: flex; gap: 1rem; align-items: flex-start;">
+                                    <div class="msg-avatar" style="width: 40px; height: 40px; border-radius: 50%; background: var(--brand-gradient); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;"><i class='bx bx-bot'></i></div>
+                                    <div class="msg-bubble" style="background: white; padding: 1.2rem 1.5rem; border-radius: 0 16px 16px 16px; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm); max-width: 80%;">
+                                        <p style="margin: 0; color: var(--text-primary); font-size: 0.95rem; line-height: 1.6;">สวัสดีครับบอส 💼 ผม <strong>แชทไม่มีสมอง</strong> เลขาส่วนตัวของบอส</p>
+                                        <p style="margin: 8px 0 0 0; color: var(--text-primary); font-size: 0.95rem; line-height: 1.6;">วันนี้บอสมีนัดหมาย 1 รายการ และมี 1 โปรเจกต์ที่รอการอนุมัติใบเสนอราคาครับ<br>บอสต้องการให้ผมช่วย <strong>"สรุปบรีฟงานวันนี้"</strong>, <strong>"วิเคราะห์ช่องโหว่ยอดขาย"</strong> หรือ <strong>"ร่างอีเมลติดตามงานลูกค้ารายใหญ่"</strong> ดีครับ? ผมพร้อมซัพพอร์ตทันที</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="chat-input-area" style="padding: 1.5rem; border-top: 1px solid var(--border-color); background: white; display: flex; gap: 1rem; align-items: center;">
+                                <button class="btn-icon" style="background: #F1F3F5; color: var(--text-muted); width: 48px; height: 48px; border-radius: 50%;"><i class='bx bx-paperclip' style="font-size: 1.2rem;"></i></button>
+                                <input type="text" id="chat-input" data-i18n-ph="chat.ph" placeholder="พิมพ์ข้อความคุยกับ AI..." style="flex: 1; padding: 1.1rem 1.5rem; border: 2px solid var(--border-color); border-radius: 30px; font-size: 1rem; outline: none; transition: var(--transition-fast);">
+                                <button class="btn-primary" id="btn-chat-send" style="padding: 1.1rem 1.8rem; border-radius: 30px; gap: 0.5rem; font-size: 1rem;"><span data-i18n="chat.send">ส่งข้อความ</span> <i class='bx bxs-send'></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pipeline View -->
+                    <div id="pipeline-view" class="view-section">
+                        <div class="page-header flex-between">
+                            <div>
+                                <h1 data-i18n="pipe.title">ไปป์ไลน์การขาย</h1>
+                                <p data-i18n="pipe.desc">ติดตามและจัดการโอกาสการได้ลูกค้าจากทุกขั้นตอนงานบริการของเรา</p>
+                            </div>
+                            <div class="filter-group">
+                                <select class="custom-select">
+                                    <option data-i18n="pipe.f1">บริการทั้งหมด</option>
+                                    <option data-i18n="pipe.f2">งานที่ปรึกษา</option>
+                                    <option data-i18n="pipe.f3">จัดอบรม/สัมมนา</option>
+                                    <option data-i18n="pipe.f4">การวางระบบขาย</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="kanban-board">
+                            <!-- Stage 1 -->
+                            <div class="kanban-col">
+                                <div class="kanban-header">
+                                    <h3 class="status-lead" data-i18n="pipe.s1">ติดต่อเบื้องต้น</h3>
+                                    <span class="count">2</span>
+                                </div>
+                                <div class="kanban-cards">
+                                    <div class="deal-card" draggable="true">
+                                        <div class="deal-tags"><span class="tag tag-system">ลูกค้ารายใหม่</span></div>
+                                        <h4>คุณวิรัช (โซลูชั่น เอเพ็กซ์)</h4>
+                                        <p class="company"><i class='bx bx-briefcase-alt-2'></i> บริการวางระบบการขาย</p>
+                                        <div class="deal-footer">
+                                            <span class="value">฿150K</span>
+                                            <img src="https://ui-avatars.com/api/?name=Somchai&background=random&color=fff" class="owner">
+                                        </div>
+                                    </div>
+                                    <div class="deal-card" draggable="true">
+                                        <div class="deal-tags"><span class="tag tag-training">ลูกค้าเก่า</span></div>
+                                        <h4>คุณสมศรี (ฟู้ดแลนด์)</h4>
+                                        <p class="company"><i class='bx bx-briefcase-alt-2'></i> จัดอบรมมาสเตอร์คลาสทีมเซลส์</p>
+                                        <div class="deal-footer">
+                                            <span class="value">฿55K</span>
+                                            <img src="https://ui-avatars.com/api/?name=Admin&background=FF6B00&color=fff" class="owner">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Stage 2 -->
+                            <div class="kanban-col">
+                                <div class="kanban-header">
+                                    <h3 class="status-discovery" data-i18n="pipe.s2">วิเคราะห์ปัญหา</h3>
+                                    <span class="count">1</span>
+                                </div>
+                                <div class="kanban-cards">
+                                    <div class="deal-card" draggable="true">
+                                        <div class="deal-tags"><span class="tag tag-consult">ลูกค้ารายใหญ่ (VIP)</span></div>
+                                        <h4>คุณเอกชัย (เน็กเจน เทคโนโลยี)</h4>
+                                        <p class="company"><i class='bx bx-briefcase-alt-2'></i> ที่ปรึกษาปรับโครงสร้างองค์กร</p>
+                                        <div class="deal-footer">
+                                            <span class="value">฿300K</span>
+                                            <img src="https://ui-avatars.com/api/?name=Admin&background=FF6B00&color=fff" class="owner">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Stage 3 -->
+                            <div class="kanban-col">
+                                <div class="kanban-header">
+                                    <h3 class="status-proposal" data-i18n="pipe.s3">นำเสนอแผนงาน</h3>
+                                    <span class="count">1</span>
+                                </div>
+                                <div class="kanban-cards">
+                                    <div class="deal-card" draggable="true">
+                                        <div class="deal-tags"><span class="tag tag-system">งานเร่งด่วน</span></div>
+                                        <h4>คุณนลินี (รีเทลคิง)</h4>
+                                        <p class="company"><i class='bx bx-briefcase-alt-2'></i> วางระบบส่วนกลางครบวงจร</p>
+                                        <div class="deal-footer">
+                                            <span class="value">฿500K</span>
+                                            <img src="https://ui-avatars.com/api/?name=Jane&background=E11D48&color=fff" class="owner">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Stage 4 -->
+                            <div class="kanban-col">
+                                <div class="kanban-header">
+                                    <h3 class="status-nego" data-i18n="pipe.s4">เจรจาต่อรอง</h3>
+                                    <span class="count">1</span>
+                                </div>
+                                <div class="kanban-cards"></div>
+                            </div>
+                            
+                            <!-- Stage 5 -->
+                            <div class="kanban-col">
+                                <div class="kanban-header">
+                                    <h3 class="status-won" data-i18n="pipe.s5">ปิดการขายสำเร็จ</h3>
+                                    <span class="count">0</span>
+                                </div>
+                                <div class="kanban-cards won-zone"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CRM View -->
+                    <div id="crm-view" class="view-section">
+                        <div class="page-header flex-between">
+                            <div>
+                                <h1 data-i18n="crm.title">ฐานข้อมูลลูกค้า</h1>
+                                <p data-i18n="crm.desc">จัดการความสัมพันธ์ ติดตามประวัติ และรักษาฐานข้อมูลลูกค้าอย่างเป็นระบบ</p>
+                            </div>
+                            <button class="btn-outline"><i class='bx bx-export'></i> <span data-i18n="crm.exp">ดึงข้อมูลรายงาน CSV</span></button>
+                        </div>
+
+                        <div class="data-table-container">
+                            <div class="table-header-ops">
+                                <div class="search-box small">
+                                    <i class='bx bx-search'></i>
+                                    <input type="text" data-i18n-ph="crm.search" placeholder="ค้นหาชื่อ, นามสกุล, อีเมล...">
+                                </div>
+                            </div>
+                            
+                            <table class="crm-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="crm.t1">ชื่อบริษัท / ร้านค้า</th>
+                                        <th data-i18n="crm.t2">ข้อมูลผู้ติดต่อหลัก</th>
+                                        <th data-i18n="crm.t3">บริการที่ใช้งาน</th>
+                                        <th data-i18n="crm.t4">สถานะโครงการ</th>
+                                        <th data-i18n="crm.t5">การพูดคุยล่าสุด</th>
+                                        <th data-i18n="crm.t6">เครื่องมือจัดการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <div class="company-cell">
+                                                <div class="comp-avatar">NX</div>
+                                                <div>
+                                                    <strong>เน็กเจน เทคโนโลยี</strong>
+                                                    <span>ซอฟต์แวร์ ไอที</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <strong>คุณสมชาย ใจดี</strong><br>
+                                            <span class="text-sm">ผู้จัดการทั่วไป (somchai@nextgen.co)</span>
+                                        </td>
+                                        <td>
+                                            <span class="pill pill-consult">งานที่ปรึกษา</span>
+                                        </td>
+                                        <td><span class="status-badge active">ดำเนินการ</span></td>
+                                        <td>วันนี้, 14:00 น.</td>
+                                        <td>
+                                            <button class="btn-icon"><i class='bx bx-edit-alt'></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Member Profile View -->
+                    <div id="member-profile-view" class="view-section">
+                        <div class="page-header flex-between">
+                            <div>
+                                <h1>ข้อมูลบริษัทและผู้ติดต่อ</h1>
+                                <p>จัดการข้อมูลพื้นฐานและการติดต่อกับลูกค้า</p>
+                            </div>
+                            <button class="btn-primary"><i class='bx bx-edit-alt'></i> แก้ไขข้อมูล</button>
+                        </div>
+                        <div class="dash-card" style="margin-bottom: 20px;">
+                            <div style="display: flex; gap: 20px; align-items: flex-start;">
+                                <div style="width: 100px; height: 100px; border-radius: 12px; background: #E9ECEF; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: var(--text-muted);"><i class='bx bx-buildings'></i></div>
+                                <div style="flex: 1;">
+                                    <h2 style="margin-bottom: 5px; color: var(--text-primary);">เน็กเจน เทคโนโลยี จำกัด (มหาชน)</h2>
+                                    <p style="color: var(--brand-primary); font-weight: 600; margin-bottom: 15px;">ลูกค้าระดับ VIP (Key Account)</p>
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                        <div>
+                                            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 3px;">ผู้ติดต่อหลัก (Primary Contact)</p>
+                                            <p style="font-weight: 500;"><i class='bx bx-user' style="margin-right: 5px; color:var(--brand-primary);"></i>คุณเอกชัย บริหารธุรกิจ</p>
+                                        </div>
+                                        <div>
+                                            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 3px;">อีเมลบริษัท</p>
+                                            <p style="font-weight: 500;"><i class='bx bx-envelope' style="margin-right: 5px; color:var(--brand-primary);"></i>contact@nexgen.co.th</p>
+                                        </div>
+                                        <div>
+                                            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 3px;">เบอร์โทรศัพท์</p>
+                                            <p style="font-weight: 500;"><i class='bx bx-phone' style="margin-right: 5px; color:var(--brand-primary);"></i>02-456-7890</p>
+                                        </div>
+                                        <div>
+                                            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 3px;">ที่ตั้งสำนักงานใหญ่</p>
+                                            <p style="font-weight: 500;"><i class='bx bx-map-pin' style="margin-right: 5px; color:var(--brand-primary);"></i>อาคารสิริภิญโญ ชั้น 15 ถนนพญาไท กทม.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Member History View -->
+                    <div id="member-history-view" class="view-section">
+                        <div class="page-header flex-between">
+                            <div>
+                                <h1>ประวัติการซื้อขาย (Purchase History)</h1>
+                                <p>เรียกดูประวัติการทำธุรกรรมและโปรเจกต์ที่ผ่านมาทั้งหมด</p>
+                            </div>
+                            <button class="btn-outline"><i class='bx bx-download'></i> ดาวน์โหลดรายงาน PDF</button>
+                        </div>
+                        <div class="dash-card">
+                            <table class="crm-table">
+                                <thead>
+                                    <tr>
+                                        <th>วันที่ทำรายการ</th>
+                                        <th>ชื่อโครงการ / บริการ</th>
+                                        <th>มูลค่า (THB)</th>
+                                        <th>ผู้รับผิดชอบ</th>
+                                        <th>สถานะการชำระ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>15 มี.ค. 2026</td>
+                                        <td>ที่ปรึกษาปรับโครงสร้างองค์กร (Phase 1)</td>
+                                        <td style="font-weight: 600;">300,000</td>
+                                        <td>คุณสมชาย (Admin)</td>
+                                        <td><span class="status-badge status-active">วางมัดจำแล้ว 20%</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>10 ม.ค. 2026</td>
+                                        <td>สัมมนาผู้บริหารระดับสูง (Executive Coaching)</td>
+                                        <td style="font-weight: 600;">120,000</td>
+                                        <td>ทีมงานที่ปรึกษา</td>
+                                        <td><span class="status-badge status-success">ชำระครบถ้วน</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>05 พ.ย. 2025</td>
+                                        <td>ทดสอบระบบประเมินพนักงาน (Assessment)</td>
+                                        <td style="font-weight: 600;">45,000</td>
+                                        <td>คุณสมชาย (Admin)</td>
+                                        <td><span class="status-badge status-success">ชำระครบถ้วน</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Member Stats View -->
+                    <div id="member-stats-view" class="view-section">
+                        <div class="page-header">
+                            <div>
+                                <h1>สถิติการใช้งานและบริการ</h1>
+                                <p>วิเคราะห์ข้อมูลพฤติกรรมการใช้บริการของลูกค้า (อิงจาก เน็กเจน เทคโนโลยี)</p>
+                            </div>
+                        </div>
+                        <div class="stats-grid" style="margin-bottom: 20px;">
+                            <div class="dash-card clickable" onclick="document.getElementById('ai-stats-modal').classList.add('show')" style="text-align: center; border: 2px solid transparent; transition: all 0.3s; position: relative;">
+                                <h3 style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 10px;">ชั่วโมงที่ปรึกษาที่ใช้ไป <i class='bx bx-info-circle' style="color:var(--brand-primary); vertical-align: middle;"></i></h3>
+                                <div style="font-size: 2.8rem; font-weight: 800; color: var(--brand-primary); margin-bottom: 5px;">45<span style="font-size: 1.2rem; color: var(--text-muted); font-weight: 500;">/50 ชม.</span></div>
+                                <div style="width: 100%; background: #E9ECEF; border-radius: 10px; height: 10px; overflow: hidden; margin-top: 15px;"><div style="width: 90%; background: var(--brand-primary); height: 100%;"></div></div>
+                                <p style="font-size: 0.85rem; color: var(--brand-primary); margin-top: 15px; font-weight: 600;"><i class='bx bx-pointer'></i> คลิกจำแนก AI AdsKit / UIKit</p>
+                            </div>
+                            <div class="dash-card clickable" onclick="openGraphModal('ltv')" style="text-align: center; border: 2px solid transparent; transition: all 0.3s; position: relative;">
+                                <h3 style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 10px;">มูลค่าโปรเจกต์รวม (Total LTV) <i class='bx bx-line-chart' style="color:#1E88E5; vertical-align: middle;"></i></h3>
+                                <div style="font-size: 2.8rem; font-weight: 800; color: #1E88E5; margin-bottom: 5px;">465K<span style="font-size: 1.2rem; color: var(--text-muted); font-weight: 500;"> บาท</span></div>
+                                <p style="color: var(--color-success); font-size: 1rem; font-weight: 600;"><i class='bx bx-trending-up'></i> เติบโต +15% จากปีที่แล้ว</p>
+                                <p style="font-size: 0.85rem; color: #1E88E5; margin-top: 15px; font-weight: 600;"><i class='bx bx-pointer'></i> คลิกเพื่อดูกราฟเปรียบเทียบจากปีที่แล้ว</p>
+                            </div>
+                            <div class="dash-card" style="text-align: center;">
+                                <h3 style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 10px;">คะแนนความพึงพอใจ (NPS)</h3>
+                                <div style="font-size: 2.8rem; font-weight: 800; color: var(--color-success); margin-bottom: 5px;">9.5<span style="font-size: 1.2rem; color: var(--text-muted); font-weight: 500;">/10</span></div>
+                                <p style="color: var(--text-muted); font-size: 0.95rem;">ประเมินจาก 3 โปรเจกต์ล่าสุด</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Services View -->
+                    <div id="services-view" class="view-section">
+                        <div class="page-header">
+                            <h1 data-i18n="serv.title">บริการของเรา</h1>
+                            <p data-i18n="serv.desc">ตั้งค่าจัดการกรอบการให้บริการ, คอร์สการให้คำปรึกษา, และรายละเอียดแพ็กเกจของบริษัท</p>
+                        </div>
+                        <div class="empty-state">
+                            <i class='bx bx-briefcase-alt-2'></i>
+                            <h3 data-i18n="serv.emp1">ยังไม่มีแพ็กเกจบริการ</h3>
+                            <p data-i18n="serv.emp2">รบกวนสร้างแม่แบบขอบเขตงานที่ปรึกษา, หลักสูตรอบรม, และแผนผังการวางระบบขายในหน้านี้</p>
+                            <button class="btn-primary mt-4" style="margin: 0 auto"><i class='bx bx-plus'></i> <span data-i18n="serv.add">เพิ่มแบบฟอร์มการให้บริการแม่แบบ</span></button>
+                        </div>
+                    </div>
+
+                    <!-- Settings View -->
+                    <div id="settings-view" class="view-section">
+                        <div class="page-header">
+                            <h1 data-i18n="nav.set">ตั้งค่าระบบ</h1>
+                            <p data-i18n="set.desc">ปรับแต่งการทำงานของระบบ, จัดการข้อมูลส่วนตัว และการเข้าถึงบัญชี</p>
+                        </div>
+                        <div class="dash-card" style="max-width: 600px;">
+                            <h3 data-i18n="set.acc">บัญชีของคุณ</h3>
+                            <p style="margin-bottom: 2rem; color: #495057;">Somchai (ผู้ดูแลระบบ)</p>
+                            <button class="btn-outline" onclick="window.location.href='login.html'" style="border-color: #FA5252; color: #FA5252; width: 100%; justify-content: center;"><i class='bx bx-log-out'></i> <span data-i18n="nav.logout">ออกจากระบบ</span></button>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal for AI Usage Stats (AdsKit vs UIKit) -->
+    <div class="modal-overlay" id="ai-stats-modal">
+        <div class="modal-content" style="max-width: 650px; padding: 2.5rem;">
+            <div class="modal-header">
+                <div>
+                    <h2 style="margin-bottom: 5px;">สถิติการใช้งาน AI แยกแพลตฟอร์ม</h2>
+                    <p style="color: var(--text-muted); font-weight: 500;">รายละเอียดชั่วโมงที่ปรึกษา (45 ชม.) แยกตามแคมเปญ AI และบริษัท</p>
+                </div>
+                <button class="close-btn" onclick="document.getElementById('ai-stats-modal').classList.remove('show')"><i class='bx bx-x'></i></button>
+            </div>
+            <div class="modal-body" style="margin-top: 1.5rem;">
+                
+                <div style="display: flex; gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <!-- AdsKit -->
+                    <div style="flex: 1; background: #FFF4E5; padding: 1.5rem; border-radius: 12px; border: 1px solid #FFE0B2; display: flex; flex-direction: column; align-items: flex-start;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                            <div style="width: 40px; height: 40px; background: #FF9800; color: white; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;"><i class='bx bx-layer'></i></div>
+                            <h3 style="color: #E65100; font-size: 1.1rem; margin: 0;">AdsKit</h3>
+                        </div>
+                        <p style="font-size: 2.2rem; font-weight: 800; color: #E65100; margin: 0;">30 <span style="font-size: 1rem; font-weight: 600;">ชม.</span></p>
+                    </div>
+                    <!-- UIKit -->
+                    <div style="flex: 1; background: #E3F2FD; padding: 1.5rem; border-radius: 12px; border: 1px solid #BBDEFB; display: flex; flex-direction: column; align-items: flex-start;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                            <div style="width: 40px; height: 40px; background: #2196F3; color: white; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;"><i class='bx bx-palette'></i></div>
+                            <h3 style="color: #0D47A1; font-size: 1.1rem; margin: 0;">UIKit</h3>
+                        </div>
+                        <p style="font-size: 2.2rem; font-weight: 800; color: #0D47A1; margin: 0;">15 <span style="font-size: 1rem; font-weight: 600;">ชม.</span></p>
+                    </div>
+                </div>
+
+                <div style="background: white; border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden;">
+                    <table class="crm-table" style="margin: 0; width: 100%;">
+                        <thead style="background: #F8F9FA;">
+                            <tr>
+                                <th>ชื่อบริษัทลูกค้า</th>
+                                <th>แพลตฟอร์ม AI</th>
+                                <th>เวลาที่ใช้ไป</th>
+                                <th>สถานะงาน</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="font-weight: 600;">เน็กเจน เทคโนโลยี</td>
+                                <td><span class="status-badge" style="background:#FFE0B2; color:#E65100; font-weight: 600;">AdsKit</span></td>
+                                <td><i class='bx bx-time' style="color:var(--text-muted); margin-right:5px;"></i>20 ชม.</td>
+                                <td><span class="status-badge status-active">กำลังเทรนนิ่ง</span></td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">เน็กเจน เทคโนโลยี</td>
+                                <td><span class="status-badge" style="background:#BBDEFB; color:#0D47A1; font-weight: 600;">UIKit</span></td>
+                                <td><i class='bx bx-time' style="color:var(--text-muted); margin-right:5px;"></i>15 ชม.</td>
+                                <td><span class="status-badge status-success">ส่งมอบระบบแล้ว</span></td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">โซลูชั่น เอเพ็กซ์</td>
+                                <td><span class="status-badge" style="background:#FFE0B2; color:#E65100; font-weight: 600;">AdsKit</span></td>
+                                <td><i class='bx bx-time' style="color:var(--text-muted); margin-right:5px;"></i>10 ชม.</td>
+                                <td><span class="status-badge status-pending">รอเริ่มเก็บ Data</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Detailed Graphs -->
+    <div class="modal-overlay" id="graph-modal">
+        <div class="modal-content" style="max-width: 800px; padding: 2.5rem;">
+            <div class="modal-header">
+                <div>
+                    <h2 id="graph-title" style="margin-bottom: 5px;">กราฟวิเคราะห์ข้อมูล</h2>
+                    <p id="graph-desc" style="color: var(--text-muted); font-weight: 500;">สถิติย้อนหลัง 6 เดือน</p>
+                </div>
+                <button class="close-btn" onclick="document.getElementById('graph-modal').classList.remove('show')"><i class='bx bx-x'></i></button>
+            </div>
+            <div class="modal-body" style="position: relative; height: 350px; width: 100%; margin-top: 1rem;">
+                <canvas id="detailedChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Deal Details -->
+    <div class="modal-overlay" id="detail-modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <div>
+                    <div id="detail-tag-container" style="margin-bottom: 8px;"></div>
+                    <h2 id="detail-title">ชื่อโครงการ</h2>
+                    <p class="company" style="margin-bottom: 0; margin-top: 5px; font-weight: 600;"><i class='bx bx-building'></i> <span id="detail-company">ชื่อบริษัท</span></p>
+                </div>
+                <button class="close-btn" id="close-detail-modal"><i class='bx bx-x'></i></button>
+            </div>
+            <div class="modal-body">
+                
+                <!-- Stage Progress -->
+                <div class="stage-progress">
+                    <div class="stage-step">
+                        <div class="step-dot">1</div>
+                        <p>ติดต่อเบื้องต้น</p>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="stage-step">
+                        <div class="step-dot">2</div>
+                        <p>วิเคราะห์ปัญหา</p>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="stage-step">
+                        <div class="step-dot">3</div>
+                        <p>นำเสนอแผนงาน</p>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="stage-step">
+                        <div class="step-dot">4</div>
+                        <p>เจรจาต่อรอง</p>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="stage-step">
+                        <div class="step-dot"><i class='bx bx-check'></i></div>
+                        <p>ปิดการขาย</p>
+                    </div>
+                </div>
+
+                <div class="detail-grid" style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 2rem;">
+                    <div>
+                        <h4 style="margin-bottom: 1rem; color: var(--text-primary); font-size: 1.1rem;">รายละเอียดความคืบหน้า</h4>
+                        <div class="status-box" style="background: var(--bg-main); padding: 1.5rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                            <p style="margin-bottom: 10px; color: var(--text-primary);"><strong>สถานะปัจจุบัน:</strong> <span id="detail-status-text" style="color: var(--brand-primary); font-weight: 800;">-</span></p>
+                            <p id="detail-desc-text" style="font-size: 0.95rem; font-weight: 500; line-height: 1.6;">-</p>
+                        </div>
+                        
+                        <!-- AI Report Summary -->
+                        <div style="margin-top: 2rem;">
+                            <h4 style="margin-bottom: 1rem; color: var(--text-primary); font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+                                <div style="width: 28px; height: 28px; border-radius: 50%; background: var(--brand-gradient); color: white; display: flex; align-items: center; justify-content: center; font-size: 1rem;"><i class='bx bx-bot'></i></div> 
+                                สรุปรายงานสำหรับประชุม (AI Brief)
+                            </h4>
+                            <div class="ai-summary-box" style="background: #FFF; padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); border-top: 4px solid var(--brand-primary); box-shadow: var(--shadow-sm);">
+                                <p id="detail-ai-summary" style="font-size: 0.95rem; line-height: 1.7; color: var(--text-primary); margin: 0;">กำลังเตรียมข้อมูลสรุป...</p>
+                                <div style="margin-top: 15px; display: flex; gap: 10px; border-top: 1px dashed var(--border-color); padding-top: 15px;">
+                                    <button class="btn-outline" style="padding: 0.5rem 1rem; font-size: 0.85rem; border-color: var(--border-color); color: var(--text-primary);" onclick="navigator.clipboard.writeText(document.getElementById('detail-ai-summary').innerText); alert('คัดลอกข้อความรายงานแล้ว')"><i class='bx bx-copy'></i> คัดลอกไว้ส่งทีม</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="background: var(--bg-card); border: 1px solid var(--border-color); padding: 1.5rem; border-radius: var(--radius-sm);">
+                        <h4 style="margin-bottom: 1rem; color: var(--text-primary);">ข้อมูลเพิ่มเติม</h4>
+                        <p style="font-size: 0.9rem; margin-bottom: 0.75rem;"><strong>มูลค่าประเมิน:</strong> <span id="detail-value" style="font-weight: 800; color: var(--text-primary);">-</span></p>
+                        <p style="font-size: 0.9rem; margin-bottom: 0.75rem;"><strong>ผู้รับผิดชอบ:</strong> หัวหน้าทีม</p>
+                        <p style="font-size: 0.9rem; margin-bottom: 0.75rem;"><strong>อัปเดตล่าสุด:</strong> วันนี้</p>
+                        <button class="btn-primary w-100" style="margin-top: 1rem;"><i class='bx bx-edit'></i> อัปเดตงาน</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for New Record -->
+    <div class="modal-overlay" id="add-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 data-i18n="mod.title">สร้างบันทึกการขายใหม่</h2>
+                <button class="close-btn" id="close-modal"><i class='bx bx-x'></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" data-tab="new-deal" data-i18n="mod.t1">โอกาสการขายใหม่ (ดีลใหม่)</button>
+                    <button class="tab-btn" data-tab="new-client" data-i18n="mod.t2">รายชื่อลูกค้าใหม่</button>
+                </div>
+                <form class="app-form">
+                    <div class="form-group">
+                        <label data-i18n="mod.l1">หัวข้อโครงการ</label>
+                        <input type="text">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label data-i18n="mod.l2">มูลค่างาน (บาท)</label>
+                            <input type="number" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="mod.l3">หมวดหมู่บริการ</label>
+                            <select><option>Consulting</option></select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="mod.l4">ขั้นตอนตั้งต้น</label>
+                        <select><option>Lead In</option></select>
+                    </div>
+                    <button type="button" class="btn-primary w-100" id="save-modal-btn" data-i18n="mod.btn">ยืนยันนำเข้าระบบไปป์ไลน์</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
